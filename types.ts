@@ -28,8 +28,8 @@ export interface PluginManifest {
   kind: 'fx' | 'instrument' | 'tool' | 'analyzer'
   /** 中身の形式（今は wevocal だけ作る） */
   format: 'wevocal' | 'wam' | 'vst'
-  /** VST の DLL の名前と識別番号（AEffect.uniqueID）。ほかの DAW へ書き出すときに使う。古い導入には無い */
-  vst?: { file: string; uniqueId: number }
+  /** VST の DLL の名前と識別番号（AEffect.uniqueID。VST3 は cid の先頭 4 バイト）。cid は VST3 のクラスの id（32 桁の 16 進）。ほかの DAW へ書き出すときに使う。古い導入には無い */
+  vst?: { file: string; uniqueId: number; cid?: string }
   version: string
   author: string
   /** 訳文のキー */
