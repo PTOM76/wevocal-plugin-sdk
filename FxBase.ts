@@ -75,6 +75,23 @@ export abstract class FxBase implements FxInstance {
     this.apply(v, this.ctx.currentTime)
   }
 
+  /** 素通しの経路の遅れ（初めて遅らせるときに作る） */
+  private lag: DelayNode | null = null
+
+  /**
+   * 素通しの経路を sec 秒遅らせる。読み込み中や重くて止めたときの素通しを、オンのときと同じ遅れにして、ほかのトラックとのずれを防ぐ
+   * （利用者がオフにしたときは遅れを補正に数えないので 0 にする）
+   */
+  protected setBypassDelay(sec: number): void {
+    if (!this.lag) {
+      if (sec <= 0) return
+      this.lag = this.track(this.ctx.createDelay(2))
+      this.input.disconnect(this.bypass)
+      this.input.connect(this.lag).connect(this.bypass)
+    }
+    this.lag.delayTime.value = Math.min(2, Math.max(0, sec))
+  }
+
   setOn(on: boolean, immediate = false): void {
     if (on === this.on && !immediate) return
     this.on = on
